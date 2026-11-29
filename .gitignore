@@ -1,0 +1,26 @@
+﻿# Data (do not track)
+data/
+cache/
+resources/
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment / tooling
+.venv/
+venv/
+.env
+.qodo/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Outputs
+predictions_test.csv
