@@ -4,3 +4,5 @@ scipy
 nltk
 gensim
 jupyter
+scikit-learn
+stanza
