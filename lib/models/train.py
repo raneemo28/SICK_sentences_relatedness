@@ -1,6 +1,6 @@
 """Shared neural-training helpers (early stopping).
 
-``lib/v4_nn.train_model`` and ``lib/v4d_attention.fit`` previously each
+``lib.models.recurrent.train_model`` and ``lib.models.attention.fit`` each
 re-implemented the early-stopping bookkeeping (with slightly different
 tolerances).  ``EarlyStopper`` owns that state machine; both loops call it
 with their respective tolerances, so behaviour is unchanged.

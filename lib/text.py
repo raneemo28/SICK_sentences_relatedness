@@ -1,7 +1,6 @@
 """Canonical text handling for the whole project (tokenizers + word sets).
 
-One home for the regex tokenizers that used to live in ``lib/tokenize.py``,
-``lib/v3_preprocess.py``, ``lib/v4e_stack.py`` and ad-hoc notebook cells.  The
+One home for the regex tokenizers used across the experiments.  The
 the variants differ (digits kept or dropped, ``n't`` expanded or kept),
 so the options are explicit parameters with defaults that reproduce the
 v3/v4 behaviour used by the current experiments:
@@ -15,7 +14,7 @@ The word *sets* also differ (NLTK stopwords for v1/v2 in
 ``lib.constants`` vs the hand-picked v3 list).  Both are exposed here under
 explicit names (``STOP_V1``, ``STOP_V3``); existing call sites keep importing
 their previous set (via ``lib.constants`` /
-``lib.v3_preprocess``) so results are unchanged.  ``NEGATION_ALL`` is the union
+``lib.features.lexical``) so results are unchanged.  ``NEGATION_ALL`` is the union
 for new code that wants the widest negation coverage.
 """
 import re

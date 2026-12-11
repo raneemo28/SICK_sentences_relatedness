@@ -1,6 +1,7 @@
-"""Canonical weight search + calibration (replaces lib/grid_search_weights.py
-and lib/v3_grid.py, which were two covariance-exact implementations of the
-same search with incompatible signatures).
+"""Canonical weight search + calibration.
+
+One covariance-exact implementation of the weight grid search used by the
+v1/v2 and v3 experiments.
 
 The score is linear in the features, so its Pearson correlation with the gold
 scores is computed exactly from the feature covariance matrix instead of
@@ -82,3 +83,21 @@ def calibrate_linear(score, y, a_values=np.arange(1.0, 10.01, 0.25),
             if rmse < best["rmse"]:
                 best = {"a": float(a), "b": float(b), "rmse": float(rmse)}
     return best
+
+
+def grid_search_weights(X, y, step=0.1,
+                        adj_values=(-0.2, -0.1, 0.0, 0.1, 0.2),
+                        sim_cols=None, adj_cols=None):
+    """v1/v2 signature: returns (best_dict with lists, full sorted results)."""
+    from .constants import ADJ_COLS, SIM_COLS
+    sim_cols = list(SIM_COLS if sim_cols is None else sim_cols)
+    adj_cols = list(ADJ_COLS if adj_cols is None else adj_cols)
+    best, results, _ = search_weights(X, y, sim_cols, adj_cols, step,
+                                      adj_values, keep=None)
+    best = {"w": [float(v) for v in best['w']],
+            "adj": [float(v) for v in best['adj']],
+            "pearson": float(best['pearson'])}
+    return best, results
+
+
+grid_search_calibration = calibrate_linear
