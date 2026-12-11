@@ -1,8 +1,11 @@
-pandas
-numpy
-scipy
-nltk
-gensim
-jupyter
-scikit-learn
-stanza
+# Runtime dependencies (pinned to the verified environment, Python 3.12).
+# Regenerate with: pip freeze | Select-String "pandas|numpy|..."
+pandas==2.2.2
+numpy==2.2.6
+scipy==1.13.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
+nltk==3.10.4
+gensim==4.4.0
+stanza==1.15.0
+torch==2.15.0
