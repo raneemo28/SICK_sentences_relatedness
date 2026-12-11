@@ -30,8 +30,8 @@ def load_pipeline(model_dir=None, download=True):
     per word, with ``head_lemma == 'ROOT'`` for the root (so records are
     readable and cacheable without Stanza objects).  With ``download=True``
     the models are fetched into ``model_dir`` (or Stanza's default folder)
-    when missing; ``annotate_sentences`` passes ``download=False`` to stay
-    offline/local-only.
+    when missing; when the local models are already present nothing is
+    fetched and the pipeline is built fully offline.
     """
     import stanza
     if model_dir is None and download:
@@ -72,7 +72,7 @@ def annotate_sentences(sentences, cache_path, model_dir=None, batch=64):
     if todo:
         print('Annotating %d sentences with Stanza (cached so far: %d)'
               % (len(todo), len(cache)))
-        nlp = load_pipeline(model_dir, download=False)
+        nlp = load_pipeline(model_dir)
         for i in range(0, len(todo), batch):
             chunk = todo[i:i + batch]
             docs = nlp.bulk_process([stanza.Document([], text=s) for s in chunk])
