@@ -1,7 +1,4 @@
-﻿"""Split SICK into train/test masks."""
+﻿"""Split SICK into train/test masks (canonical home: ``lib/splits.py``)."""
+from .splits import train_test_masks as split_train_test
 
-
-def split_train_test(df):
-    """Boolean masks (train, test); TRAIN + TRIAL are used for training."""
-    train = (df.SemEval_set != "TEST").values
-    return train, ~train
+__all__ = ['split_train_test']

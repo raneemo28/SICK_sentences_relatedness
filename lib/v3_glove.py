@@ -9,10 +9,7 @@ import numpy as np
 from .v3_preprocess import content
 
 
-def mean_vector(tokens, vectors):
-    """Mean of the GloVe vectors of the tokens (zero vector if none found)."""
-    found = [vectors[t] for t in tokens if t in vectors.key_to_index]
-    return np.mean(found, axis=0) if found else np.zeros(vectors.vector_size)
+from .similarity import mean_vector  # canonical home: lib/similarity.py (was duplicated here)
 
 
 class CentredGlove:

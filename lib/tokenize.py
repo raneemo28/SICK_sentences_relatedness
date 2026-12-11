@@ -1,7 +1,4 @@
-﻿"""Tokenize sentences for SICK features."""
-import re
+﻿"""Tokenize sentences for SICK features (canonical home: ``lib/text.py``)."""
+from .text import tokenize
 
-
-def tokenize(s):
-    """Lowercase words, keeping contractions whole."""
-    return re.findall(r"[a-z0-9]+(?:'[a-z]+)?", s.lower())
+__all__ = ['tokenize']

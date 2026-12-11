@@ -1,6 +1,9 @@
-﻿"""Jaccard similarity over token sets."""
+﻿"""Jaccard similarity over token sets (canonical home: ``lib/similarity.py``).
+
+v1/v2 convention kept: two empty sets give 0.0.
+"""
+from .similarity import jaccard as _jaccard
 
 
 def jaccard(a, b):
-    a, b = set(a), set(b)
-    return len(a & b) / len(a | b) if a | b else 0.0
+    return _jaccard(a, b, empty=0.0)

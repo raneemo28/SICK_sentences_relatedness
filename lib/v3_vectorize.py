@@ -1,8 +1,8 @@
-"""TF-IDF vectors and cosine similarity for SICK v3."""
+"""TF-IDF vectors and cosine similarity for SICK v3 (cosine: lib/similarity.py)."""
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.preprocessing import normalize
 
+from .similarity import pair_cosine  # noqa: F401  (re-exported)
 from .v3_preprocess import content
 
 
@@ -11,10 +11,3 @@ def fit_tfidf(sentences):
     vec = TfidfVectorizer(analyzer=content)
     vec.fit(sentences)
     return vec
-
-
-def pair_cosine(A, B):
-    """Cosine between rows of A and B; zero rows give cosine 0."""
-    A, B = normalize(A), normalize(B)
-    prod = A.multiply(B) if hasattr(A, 'multiply') else A * B
-    return np.asarray(prod.sum(axis=1)).ravel()

@@ -21,11 +21,9 @@ def numbers(text):
 
 
 def jaccard(a, b):
-    """Jaccard overlap; two empty sets are identical (1.0)."""
-    a, b = set(a), set(b)
-    if not a and not b:
-        return 1.0
-    return len(a & b) / len(a | b)
+    """Jaccard overlap; two empty sets are identical (1.0). Canonical impl: lib/similarity.py."""
+    from .similarity import jaccard as _jaccard
+    return _jaccard(a, b, empty=1.0)
 
 
 def ngram_set(seq, n):
