@@ -18,6 +18,7 @@ SICK vocabulary (``download_resumable``/``filter_word2vec``/``ensure_word2vec``)
 and the unified entry point ``ensure_vectors``.
 """
 import gzip
+import http.client
 import re
 import urllib.error
 import urllib.request
@@ -31,6 +32,11 @@ from .text import words
 
 
 PAD, UNK = 0, 1
+
+W2V_NAME = 'word2vec-google-news-300'
+W2V_URL = ('https://github.com/RaRe-Technologies/gensim-data/releases/download/'
+           'word2vec-google-news-300/word2vec-google-news-300.gz')
+W2V_SIZE = 1743563840
 
 
 def load_vectors(name, resource_dir, download=True):
@@ -59,53 +65,23 @@ def download_word2vec(resource_dir):
     """Download the Google News word2vec (300d) model if not already cached.
 
     Downloads with HTTP Range resume support so an interrupted download does
-    not start from zero. Returns the path to the saved .kv file (~1.6 GB).
+    not start from zero, and only loads the archive once its size matches
+    ``W2V_SIZE`` exactly. Returns the path to the saved .kv file (~1.6 GB).
     """
-    import urllib.request
-    from gensim.models import KeyedVectors
-    name = 'word2vec-google-news-300'
-    path = Path(resource_dir) / (name + '.kv')
+    path = Path(resource_dir) / (W2V_NAME + '.kv')
     if path.exists():
         print('word2vec already cached at', path)
         return str(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    url = 'https://github.com/RaRe-Technologies/gensim-data/releases/download/%s/%s.gz' % (name, name)
-    gz_path = Path(resource_dir) / (name + '.gz')
-    # Resume partial download
-    existing = gz_path.stat().st_size if gz_path.exists() else 0
-    try:
-        while True:
-            req = urllib.request.Request(url)
-            if existing:
-                req.add_header('Range', 'bytes=%d-' % existing)
-            try:
-                resp = urllib.request.urlopen(req)
-            except urllib.error.HTTPError as e:
-                if e.code == 416:
-                    break
-                raise
-            with resp:
-                if existing and resp.status == 200:
-                    existing = 0
-                    gz_path.write_bytes(b'')
-                    continue
-                mode = 'ab' if existing else 'wb'
-                with open(gz_path, mode) as f:
-                    next_report = existing + 100 * 1024 * 1024
-                    while True:
-                        chunk = resp.read(1024 * 1024)
-                        if not chunk:
-                            break
-                        f.write(chunk)
-                        existing += len(chunk)
-                        if existing >= next_report:
-                            print('%.0f / 1662.8 MB downloaded' % (existing / 1e6), flush=True)
-                            next_report += 100 * 1024 * 1024
-            break
-    except Exception:
-        raise
+    gz_path = download_resumable(Path(resource_dir) / (W2V_NAME + '.gz'))
     print('Loading word2vec from', gz_path)
-    vectors = KeyedVectors.load_word2vec_format(str(gz_path), binary=True)
+    try:
+        vectors = KeyedVectors.load_word2vec_format(str(gz_path), binary=True)
+    except (EOFError, OSError) as error:
+        raise RuntimeError(
+            '%s is incomplete or corrupt (%d bytes, expected %d); '
+            'delete it and run the cell again to download it afresh'
+            % (gz_path, gz_path.stat().st_size if gz_path.exists() else 0, W2V_SIZE)) from error
     vectors.save(str(path))
     try:
         gz_path.unlink()
@@ -174,9 +150,8 @@ def make_pair_data(df, word2idx):
 
 # --- word2vec download (resumable, SICK subset) ---
 
-URL = ('https://github.com/RaRe-Technologies/gensim-data/releases/download/'
-       'word2vec-google-news-300/word2vec-google-news-300.gz')
-SIZE = 1743563840
+URL = W2V_URL
+SIZE = W2V_SIZE
 
 
 def download_resumable(dest, url=URL, size=SIZE, retries=50):
@@ -190,6 +165,8 @@ def download_resumable(dest, url=URL, size=SIZE, retries=50):
         if have > size:
             dest.unlink()
             continue
+        if have:
+            print('Resuming download: %.0f / %.0f MB already on disk' % (have / 1e6, size / 1e6), flush=True)
         request = urllib.request.Request(url, headers={'Range': 'bytes=%d-' % have} if have else {})
         try:
             with urllib.request.urlopen(request, timeout=60) as response:
@@ -204,7 +181,7 @@ def download_resumable(dest, url=URL, size=SIZE, retries=50):
                         if f.tell() >= next_report:
                             print('%.0f / %.0f MB' % (f.tell() / 1e6, size / 1e6))
                             next_report += 100e6
-        except (urllib.error.URLError, OSError) as error:
+        except (urllib.error.URLError, OSError, http.client.HTTPException) as error:
             print('Connection dropped (%s), resuming...' % error)
     if dest.exists() and dest.stat().st_size == size:
         return dest
