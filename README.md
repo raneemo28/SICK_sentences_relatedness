@@ -1,7 +1,7 @@
 ﻿# SICK Sentence Relatedness
 
 Predicts the SICK relatedness score (1–5) for a sentence pair. The project
-evolved through five modelling generations — lexical overlap → linguistic
+evolved through five modelling generations  lexical overlap → linguistic
 features → distributional/WordNet fusion → learned linear models → neural
 sentence-pair models (Siamese RNN, attention, stacking) — all under one split
 protocol: **fit on TRAIN, choose every free parameter on TRIAL, read TEST once**
@@ -90,7 +90,7 @@ features are reported) when NLTK/WordNet/Stanza/GloVe resources are unavailable.
 
 v4c (embedding ablation), v4d (`w2v`/`combination`) and v4e (stacking) numbers
 are produced when those notebooks run; per-version detail is written to
-`results_v*.json` / `predictions_*.csv|npz` (git-ignored by default — see
+`results_v*.json` / `predictions_*.csv|npz` (git-ignored by default , see
 `.gitignore`). The v4d notebook also writes `trial_search_v4d_<tag>.csv` and a
 `predictions_v4d_<tag>.config.json` sidecar recording the chosen configuration.
 
@@ -100,7 +100,7 @@ are produced when those notebooks run; per-version detail is written to
   early stopping; TRAIN+TRIAL refits; TEST is read once for reporting.
   (Dataset total 9,840 pairs; TRAIN+TRIAL = 4,934, TEST = 4,906.)
 - The v4 embedding vocabulary is built from all SICK sentences including TEST.
-  This uses no labels — it only decides which pretrained rows to load
+  This uses no labels, it only decides which pretrained rows to load
   (PAD=0, UNK=1, known words from index 2). Consequence: out-of-vocabulary
   words in new text collapse to UNK.
 - Neural training defaults to CPU; pass `device='cuda'` to the v4 training
@@ -109,7 +109,3 @@ are produced when those notebooks run; per-version detail is written to
 - Caches (`cache/`, `resources/`) are regenerable artefacts. The v3b feature
   pool CSV cache carries a `.manifest.json` (content hash + columns + version);
   a mismatch forces a rebuild.
-
-## License
-
-MIT
