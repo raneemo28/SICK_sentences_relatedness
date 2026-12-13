@@ -3,7 +3,7 @@
 Predicts the SICK relatedness score (1–5) for a sentence pair. The project
 evolved through five modelling generations  lexical overlap → linguistic
 features → distributional/WordNet fusion → learned linear models → neural
-sentence-pair models (Siamese RNN, attention, stacking) — all under one split
+sentence-pair models (Siamese RNN, attention, stacking)  all under one split
 protocol: **fit on TRAIN, choose every free parameter on TRIAL, read TEST once**
 on the final model.
 
